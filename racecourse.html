@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Red House | Stands POV</title>
+  <link rel="stylesheet" href="racecourse.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="racecourse.js"></script>
+</head>
+<body class="racecourse">
+  <main class="racecourse__scene" aria-label="First-person view from the racecourse stands">
+    <div class="racecourse__canvas"></div>
+    <header class="racecourse__header">
+      <a class="racecourse__back" href="./index.html">← Red House</a>
+      <p class="racecourse__eyebrow">RED HOUSE · 1962</p>
+      <h1>In the stands</h1>
+      <p class="racecourse__status" role="status">Loading the racecourse…</p>
+    </header>
+    <button class="racecourse__enter" type="button" disabled>Enter stands view</button>
+    <p class="racecourse__controls">W A S D to move <span>·</span> Mouse to look <span>·</span> Esc to release</p>
+    <section class="racecourse__dialogue" aria-live="polite" aria-label="Conversation with Sue" hidden>
+      <p class="racecourse__dialogue-text"></p>
+      <div class="racecourse__choices" role="group" aria-label="Choose your answer" hidden>
+        <button type="button" data-response="love it">1. Just love to be outside</button>
+        <button type="button" data-response="you're going to love this">2. Bored</button>
+        <button type="button" data-response="love it">3. Who doesn't love horses?</button>
+      </div>
+      <button class="racecourse__dialogue-done" type="button" hidden>Leave conversation</button>
+    </section>
+  </main>
+</body>
+</html>
