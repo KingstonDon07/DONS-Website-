@@ -1,0 +1,58 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: #050505;
+}
+
+body {
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.outcome {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-content: center;
+  justify-items: center;
+  gap: 28px;
+  padding: 32px 20px;
+}
+
+.outcome__eyebrow {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.outcome__card {
+  width: min(620px, 100%);
+  padding: clamp(24px, 6vw, 56px);
+  border: 1px solid rgb(255 255 255 / 50%);
+  background: #000;
+  color: #fff;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+}
+
+.outcome__card h1 {
+  margin: 0 0 28px;
+  font: 400 clamp(30px, 6vw, 52px)/1.1 Georgia, serif;
+}
+
+.outcome__message {
+  margin: 0;
+  font: 24px/1.55 "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+}
+
+.outcome__back {
+  color: #fff;
+  font-size: 13px;
+  text-underline-offset: 4px;
+}

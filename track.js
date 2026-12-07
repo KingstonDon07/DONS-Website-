@@ -8,13 +8,18 @@ if (sessionStorage.getItem("red-house-unlocked") !== "true") {
 
 const stage = document.querySelector(".track__canvas");
 const status = document.querySelector(".track__status");
+const dialoguePanel = document.querySelector(".track__dialogue");
+const dialogueSpeaker = document.querySelector(".track__dialogue-speaker");
+const dialogueText = document.querySelector(".track__dialogue-text");
+const dialogueChoices = document.querySelector(".track__dialogue-choices");
+const dialogueContinue = document.querySelector(".track__dialogue-continue");
 const trackAssetPath = new URL("./assets/Git-transfer-assets/", import.meta.url).href;
 const assetPath = new URL("./assets/", import.meta.url).href;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 scene.fog = new THREE.Fog(0x000000, 27, 105);
 
-const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 1500);
+const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 1500);
 camera.up.set(0, 1, 0);
 camera.rotation.order = "YXZ";
 
@@ -44,7 +49,77 @@ let initialPitch = 0;
 let hoveredFocusTarget = null;
 let hoverStartedAt = null;
 let cameraFocus = null;
+let firstCharacterId = null;
+let firstAnswer = null;
+let secondCharacterId = null;
+let dialogueTypingTimer = null;
+let cameraReturnPose = null;
+let afterCameraReturn = null;
 const viewHalfRange = THREE.MathUtils.degToRad(62.5);
+const characters = {
+  lady: {
+    name: "Lady",
+    opening: "What a wonderful afternoon. I've been coming here for years, you know. There's something rather special about this place. Do you think it will last?",
+    choices: [
+      { answer: "yes", label: "Yes, I think it will.", reply: "Glad to hear people share the same opinion as me." },
+      { answer: "no", label: "No, I don't think it'll last.", reply: "You are probably right, but only time will tell." }
+    ]
+  },
+  gentleman: {
+    name: "Gentleman",
+    opening: "Oh hello, are you enjoying the races?",
+    choices: [
+      { answer: "yes", label: "Yes, I'm enjoying the races.", reply: "Interesting. It's just that I think there is certainly more profit to be made with this land." },
+      { answer: "no", label: "No, not really.", reply: "I heard that a lot today. I'll have words with the higher-ups to get this place shut down for good." }
+    ]
+  },
+  nostalgia: {
+    name: "Nostalgia",
+    opening: "Oh, isn't it a lovely day! Just look at the crowds! There's something magical about Hurst Park. I do hope it'll always be this way!",
+    choices: [
+      { answer: "yes", label: "I agree; the community keeps bringing me here.", reply: "It really is the community that makes this place so special." },
+      { answer: "no", label: "It's lovely, but I don't think it'll last.", reply: "It's a shame this place may close, but nothing can make me forget what it meant to our community." }
+    ]
+  }
+};
+const outcomes = {
+  open: "The track stays open and remains an active part of the community.",
+  fading: "The track stays open, but the excitement around it begins to fade.",
+  closed: "The track shuts down.",
+  memories: "The track shuts down, but its memories remain."
+};
+const secondConversations = {
+  gentleman: {
+    yes: {
+      nostalgia: ["Oh gosh! I overheard what he just said. I think with enough praise for the track we could see it remain.", "open"],
+      lady: ["I'm glad to hear you love the races. I couldn't imagine losing this track, but he does raise a good point.", "fading"]
+    },
+    no: {
+      nostalgia: ["I love coming to see the races. I would hate for it to be shut down, but I'm not sure there is much we can do anymore to keep this place alive.", "closed"],
+      lady: ["Oh, you've been speaking with that gentleman, haven't you? I heard him talking about development. Goodness, what would become of this place if people like him had their way? Surely there's more to life than money!", "memories"]
+    }
+  },
+  lady: {
+    yes: {
+      nostalgia: ["Ah, you've spoken with her! She knows this place so well. It really is wonderful to think of all the memories made here. I hope there'll be many more to come!", "open"],
+      gentleman: ["People sure do love this place and although it probably won't get shut down, I think people are making the wrong decision for the future.", "fading"]
+    },
+    no: {
+      nostalgia: ["Ah, you've spoken with her! She knows this place so well. It really is wonderful to think of all the memories made here. I hope there'll be many more to come!", "memories"],
+      gentleman: ["I'm glad to hear you think this place is dying. I think the profit that can be made definitely outweighs a historic landmark which won't serve any purpose.", "closed"]
+    }
+  },
+  nostalgia: {
+    yes: {
+      gentleman: ["I love both of your optimism, but realistically I can't see this place lasting.", "fading"],
+      lady: ["Everyone being on the same page about this track gives me hope for its future.", "open"]
+    },
+    no: {
+      gentleman: ["Ah, I couldn't help but overhear your conversation. Quite an optimistic young lady, isn't she? But optimism doesn't pay the bills! One must consider what is best for the future.", "fading"],
+      lady: ["It's a shame this place may close in the future, but nothing can make me forget what it meant to our community.", "memories"]
+    }
+  }
+};
 
 function makeTexture(colors, seed, repeat) {
   const size = 128;
@@ -244,7 +319,11 @@ async function loadCharacterTextures() {
   return {
     standing,
     jumping,
-    ladyVariants: [lady, topHatMan, largeHatLady]
+    people: [
+      { id: "lady", texture: lady },
+      { id: "gentleman", texture: topHatMan },
+      { id: "nostalgia", texture: largeHatLady }
+    ]
   };
 }
 
@@ -410,7 +489,7 @@ async function addReferenceBillboards(reference, trackModel) {
     loadCharacterTextures(),
     loadRacingHorseFrames()
   ]);
-  [textures.standing, textures.jumping, ...textures.ladyVariants].forEach((texture) => {
+  [textures.standing, textures.jumping, ...textures.people.map(({ texture }) => texture)].forEach((texture) => {
     texture.userData.billboardMaterial = new THREE.MeshBasicMaterial({
       map: texture,
       transparent: true,
@@ -429,18 +508,16 @@ async function addReferenceBillboards(reference, trackModel) {
     throw new Error("The racecourse reference does not contain its character markers.");
   }
 
-  const ladies = spheres
-    .map((sphere, index) => addBillboard(
-      sphere,
-      textures.ladyVariants[index % textures.ladyVariants.length],
-      1.8
-    ))
-    .filter(Boolean);
-  ladies.forEach((lady) => {
-    // Keep the lady PNGs visible over crowd billboards.
-    lady.renderOrder = 10;
+  if (spheres.length !== textures.people.length) {
+    throw new Error(`Expected ${textures.people.length} named character markers, found ${spheres.length}.`);
+  }
+  textures.people.forEach((person, index) => {
+    const billboard = addBillboard(spheres[index], person.texture, 1.8);
+    if (!billboard) return;
+    billboard.userData.characterId = person.id;
+    billboard.renderOrder = 10;
+    focusTargets.push(billboard);
   });
-  focusTargets.push(...ladies);
 
   cones.forEach((cone, index) => {
     const texture = index % 2 === 0 ? textures.standing : textures.jumping;
@@ -654,7 +731,7 @@ function resize() {
 }
 
 function rotateCamera(deltaX, deltaY) {
-  if (cameraFocus) return;
+  if (cameraFocus || !dialoguePanel.hidden) return;
   camera.rotation.y = THREE.MathUtils.clamp(
     camera.rotation.y - deltaX * 0.002,
     initialYaw - viewHalfRange,
@@ -671,7 +748,11 @@ function beginCameraFocus(intersection, time) {
   const originalPosition = camera.position.clone();
   const originalQuaternion = camera.quaternion.clone();
   const viewDirection = camera.getWorldDirection(new THREE.Vector3());
-  const travelDistance = Math.max(0, intersection.distance - 2.5);
+  const travelDistance = Math.max(0, intersection.distance - 1.8);
+  cameraReturnPose = {
+    position: originalPosition.clone(),
+    quaternion: originalQuaternion.clone()
+  };
 
   cameraFocus = {
     originalPosition,
@@ -680,6 +761,7 @@ function beginCameraFocus(intersection, time) {
     endPosition: originalPosition.clone().addScaledVector(viewDirection, travelDistance),
     startQuaternion: originalQuaternion.clone(),
     endQuaternion: originalQuaternion.clone(),
+    target: intersection.object,
     startedAt: time,
     returning: false
   };
@@ -687,15 +769,117 @@ function beginCameraFocus(intersection, time) {
   hoverStartedAt = null;
 }
 
-function restoreCameraPosition(time) {
-  if (!cameraFocus) return;
-  cameraFocus.startPosition.copy(camera.position);
-  cameraFocus.endPosition.copy(cameraFocus.originalPosition);
-  cameraFocus.startQuaternion.copy(camera.quaternion);
-  cameraFocus.endQuaternion.copy(cameraFocus.originalQuaternion);
-  cameraFocus.startedAt = time;
-  cameraFocus.returning = true;
+function restoreCameraPosition(time, onComplete) {
+  if (!cameraReturnPose) {
+    onComplete?.();
+    return;
+  }
+  cameraFocus = {
+    startPosition: camera.position.clone(),
+    endPosition: cameraReturnPose.position.clone(),
+    startQuaternion: camera.quaternion.clone(),
+    endQuaternion: cameraReturnPose.quaternion.clone(),
+    startedAt: time,
+    returning: true
+  };
+  afterCameraReturn = onComplete ?? null;
 }
+
+function typeDialogue(text, onComplete) {
+  if (dialogueTypingTimer !== null) window.clearInterval(dialogueTypingTimer);
+  dialogueText.textContent = "";
+  let index = 0;
+  dialogueTypingTimer = window.setInterval(() => {
+    index += 1;
+    dialogueText.textContent = text.slice(0, index);
+    if (index >= text.length) {
+      window.clearInterval(dialogueTypingTimer);
+      dialogueTypingTimer = null;
+      onComplete?.();
+    }
+  }, 24);
+}
+
+function showChoices(choices, onChoose) {
+  dialogueChoices.replaceChildren();
+  choices.forEach(({ answer, label }) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.dataset.answer = answer;
+    dialogueChoices.appendChild(button);
+  });
+  dialogueChoices.hidden = false;
+  dialogueChoices.dataset.action = onChoose;
+  dialogueChoices.querySelector("button")?.focus();
+}
+
+function showContinue(label, action) {
+  dialogueContinue.textContent = label;
+  dialogueContinue.dataset.action = action;
+  dialogueContinue.hidden = false;
+  dialogueContinue.focus();
+}
+
+function startCharacterConversation(characterId) {
+  const character = characters[characterId];
+  if (!character) throw new Error(`No dialogue is defined for character "${characterId}".`);
+  if (document.pointerLockElement === renderer.domElement) document.exitPointerLock();
+  dialoguePanel.hidden = false;
+  dialogueSpeaker.textContent = character.name;
+  dialogueChoices.hidden = true;
+  dialogueContinue.hidden = true;
+
+  if (firstCharacterId === null) {
+    firstCharacterId = characterId;
+    typeDialogue(character.opening, () => showChoices(character.choices, "first-answer"));
+    return;
+  }
+
+  if (characterId === firstCharacterId) {
+    throw new Error("The second conversation must be with a different character.");
+  }
+  secondCharacterId = characterId;
+  const conversation = secondConversations[firstCharacterId]?.[firstAnswer]?.[secondCharacterId];
+  if (!conversation) {
+    throw new Error(`No second-conversation branch for ${firstCharacterId}, ${firstAnswer}, ${secondCharacterId}.`);
+  }
+  typeDialogue(conversation[0], () => showContinue("See what happens to the track", "show-outcome"));
+}
+
+function continueToSecondCharacter() {
+  dialoguePanel.hidden = true;
+  dialogueChoices.hidden = true;
+  dialogueContinue.hidden = true;
+  restoreCameraPosition(animationClock.getElapsedTime());
+}
+
+dialogueChoices.addEventListener("click", (event) => {
+  const choice = event.target.closest("button[data-answer]");
+  if (!choice || dialogueChoices.dataset.action !== "first-answer") return;
+  firstAnswer = choice.dataset.answer;
+  dialogueChoices.hidden = true;
+  const response = characters[firstCharacterId].choices.find(({ answer }) => answer === firstAnswer);
+  typeDialogue(response.reply, () => showContinue("Speak to one more person", "second-person"));
+});
+
+dialogueContinue.addEventListener("click", () => {
+  if (dialogueContinue.dataset.action === "second-person") {
+    continueToSecondCharacter();
+    return;
+  }
+  if (dialogueContinue.dataset.action !== "show-outcome") return;
+  const result = secondConversations[firstCharacterId]?.[firstAnswer]?.[secondCharacterId]?.[1];
+  if (!Object.hasOwn(outcomes, result)) {
+    throw new Error(`No track outcome is defined for ${firstCharacterId}, ${firstAnswer}, ${secondCharacterId}.`);
+  }
+  const outcomeUrl = new URL(`./outcome.html?result=${encodeURIComponent(result)}`, import.meta.url).href;
+  dialoguePanel.hidden = true;
+  dialogueContinue.hidden = true;
+  restoreCameraPosition(animationClock.getElapsedTime(), () => {
+    window.location.href = outcomeUrl;
+  });
+});
 
 function updateCameraFocus(time) {
   if (cameraFocus) {
@@ -711,16 +895,32 @@ function updateCameraFocus(time) {
       cameraFocus.endQuaternion,
       eased
     );
-    if (progress === 1 && cameraFocus.returning) cameraFocus = null;
+    if (progress === 1 && cameraFocus.returning) {
+      cameraFocus = null;
+      cameraReturnPose = null;
+      const onComplete = afterCameraReturn;
+      afterCameraReturn = null;
+      onComplete?.();
+    } else if (progress === 1) {
+      const focusedCharacterId = cameraFocus.target.userData.characterId;
+      cameraFocus = null;
+      startCharacterConversation(focusedCharacterId);
+    }
     return;
   }
 
+  if (dialoguePanel && !dialoguePanel.hidden) return;
   if (focusTargets.length === 0) return;
   camera.updateMatrixWorld(true);
   focusTargets.forEach((target) => target.updateMatrixWorld(true));
   focusRaycaster.setFromCamera(focusReticle, camera);
   const intersection = focusRaycaster.intersectObjects(focusTargets, false)[0];
   const target = intersection?.object ?? null;
+  if (target && target.userData.characterId === firstCharacterId) {
+    hoveredFocusTarget = null;
+    hoverStartedAt = null;
+    return;
+  }
 
   if (target !== hoveredFocusTarget) {
     hoveredFocusTarget = target;

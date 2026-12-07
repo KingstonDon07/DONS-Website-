@@ -1,0 +1,160 @@
+﻿Race track - dialogue 
+
+
+//You talk to top-hat.png (Gentleman) first
+
+
+Gentleman: “Oh hello, are you enjoying the races” 
+
+
+//if user picks yes 
+
+
+Gentleman: “Interesting, It’s just that I think there is certainly more profit to be made with this land.” 
+
+
+
+
+     //if user talks to Nostalgia (Second) 
+     Large hat lady: “Oh gosh! I overheard what he just said I think with enough praise for the track we could see it remain”
+
+
+    //track stays open and is still active
+
+
+    //if user talks to lady.png
+    Lady.png: "I'm glad to hear you love the races, I couldn't imagine losing this track but he does raise a good point”
+
+
+//track stays open but the hype dies off 
+
+
+
+
+//if user picks No
+Gentleman: “I heard that a lot today, I’ll have words with the higher ups to get this place shut down for good”
+
+
+ //if user talks to Large - hat lady (Second) 
+ Large hat lady: “I love coming to see the races. I would hate for it to be shut down. But I’m not sure there is much we can do anymore to keep this place alive.”
+
+
+//track shuts down
+
+
+ //if user talks to lady.png
+"Oh, you've been speaking with that gentleman, haven't you? I heard him talking about development. Goodness, what would become of this place if people like him had their way? Surely there's more to life than money!" 
+
+
+//place shuts down but memories remain
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//You talk to lady.png first
+Lady: “What a wonderful afternoon. I've been coming here for years, you know. There's something rather special about this place. Do you think it will last.” 
+
+
+//if user picks yes 
+Lady: “Glad to hear people share the same opinion as me” 
+
+
+   
+     //if user talks to Large - hat lady (Second) 
+     Large hat lady: "Ah, you've spoken with her! She knows this place so well. It really is   wonderful to think of all the memories made here. I hope there'll be many more to come!" 
+
+
+//track stay open and relevant 
+
+
+    //if user talks to gentleman (second) 
+    Gentleman: “People sure do love this place and although it probably wont get shut down I think people are making the wrong decision for the future.” 
+
+
+    //track stays open but hype dies off
+
+
+//if user picks no 
+Lady: “You are probably right but only time will tell.” 
+
+
+          //if user talks to Large - hat lady (Second) 
+           Large hat lady: "Ah, you've spoken with her! She knows this place so well. It really is wonderful to think of all the memories made here. I hope there'll be many more to come!" 
+
+
+           //track shuts down but memories remain
+
+
+         
+          //if user talks to gentleman (second) 
+          Gentleman: “I’m glad to hear you think this place is dying. I think the profit that can be made definitely out ways a historic landmark which won't serve any purpose.” 
+ 
+         //track shuts down
+
+
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+You talk to the Large hat lady (FIRST) 
+Large hat lady: "Oh, isn't it a lovely day! Just look at the crowds! There's something magical about Hurst Park. I do hope it'll always be this way!" 
+
+
+// if you pick - “I agree the community is what keeps making me come here” 
+         
+          //if user talks to gentleman (second) 
+          Gentleman: “I love both of your optimism but realistically I can’t see this place lasting”
+          
+         //track stays open but hype dies off
+
+
+        //if user talks to lady.png (second) 
+        Lady: “Everyone being on the same page about this track gives me hope for its future”
+
+
+       //track stays open
+         
+//if you pick - “This place is good but I don't think it'll last”
+
+
+         
+         //if user talks to gentleman (second) 
+         Gentleman: "Ah, I couldn't help but overhear your conversation. Quite an optimistic young lady, isn't she? But optimism doesn't pay the bills! One must consider what is best for the future." 
+            
+         //track stays open but hype dies off 
+
+
+
+
+        //if you talk to large hat lady (second) 
+        Large Hat Lady: “Its a shame that this place will probably close in the future but nothing can make me forget what it meant to our community” 
+        
+      //track shuts down but memories remain

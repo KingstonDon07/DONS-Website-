@@ -120,6 +120,68 @@ body {
   opacity: 0.7;
 }
 
+.track__dialogue {
+  position: absolute;
+  z-index: 3;
+  right: clamp(20px, 5vw, 72px);
+  bottom: clamp(72px, 12vh, 120px);
+  width: min(440px, calc(100vw - 40px));
+  max-height: calc(100vh - 150px);
+  max-height: calc(100svh - 150px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: #050505;
+  color: #fff;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 55%);
+  font: 18px/1.5 "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+}
+
+.track__dialogue[hidden],
+.track__dialogue-choices[hidden],
+.track__dialogue-continue[hidden] {
+  display: none;
+}
+
+.track__dialogue-speaker {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.track__dialogue-text {
+  min-height: 3em;
+  margin: 0 0 16px;
+}
+
+.track__dialogue-choices {
+  display: grid;
+  gap: 8px;
+}
+
+.track__dialogue-choices button,
+.track__dialogue-continue {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.track__dialogue-choices button:hover,
+.track__dialogue-choices button:focus-visible,
+.track__dialogue-continue:hover,
+.track__dialogue-continue:focus-visible {
+  background: #292929;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 @media (max-width: 600px) {
   .track__header {
     top: 20px;
@@ -133,5 +195,11 @@ body {
     left: 22px;
     max-width: calc(100vw - 44px);
     font-size: 10px;
+  }
+
+  .track__dialogue {
+    right: 20px;
+    bottom: 76px;
+    font-size: 16px;
   }
 }

@@ -25,7 +25,13 @@
       <h1>On the track</h1>
       <p class="track__status" role="status">Loading the track…</p>
     </header>
-    <p class="track__controls">Hover the white dot over a lady character for 3 seconds to zoom <span>·</span> Press Q to return <span>·</span> Press B to lock/free the mouse <span>·</span> 125° horizontal and vertical range</p>
+    <p class="track__controls">Keep the white dot on a character for 3 seconds to speak <span>·</span> Press Q to cancel a zoom <span>·</span> Press B to lock/free the mouse <span>·</span> 125° horizontal and vertical range</p>
+    <section class="track__dialogue" aria-live="polite" aria-label="Character conversation" hidden>
+      <p class="track__dialogue-speaker"></p>
+      <p class="track__dialogue-text"></p>
+      <div class="track__dialogue-choices" role="group" aria-label="Choose your response"></div>
+      <button class="track__dialogue-continue" type="button" hidden></button>
+    </section>
   </main>
 </body>
 </html>
