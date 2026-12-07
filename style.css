@@ -159,6 +159,78 @@ body.unlocked {
   background: #fff;
 }
 
+.experience-picker {
+  width: min(760px, calc(100vw - 48px));
+  padding: clamp(24px, 6vw, 64px) 0;
+}
+
+.experience-picker__eyebrow {
+  margin: 0 0 14px;
+  font: 700 10px Arial, sans-serif;
+  letter-spacing: 0.2em;
+}
+
+.experience-picker h1 {
+  max-width: 520px;
+  margin: 0 0 36px;
+  font: 400 clamp(36px, 7vw, 68px)/1.02 Georgia, serif;
+  letter-spacing: -0.045em;
+}
+
+.experience-picker__choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid #aaa;
+  border-bottom: 1px solid #aaa;
+}
+
+.experience-picker__choice {
+  display: grid;
+  min-height: 190px;
+  grid-template-rows: auto 1fr auto;
+  padding: 18px 22px 20px 0;
+  color: #000;
+  text-decoration: none;
+}
+
+.experience-picker__choice + .experience-picker__choice {
+  padding-left: 22px;
+  border-left: 1px solid #aaa;
+}
+
+.experience-picker__number {
+  font: 11px Arial, sans-serif;
+}
+
+.experience-picker__name {
+  align-self: center;
+  font: 400 clamp(42px, 6vw, 64px)/1 Georgia, serif;
+  letter-spacing: -0.04em;
+}
+
+.experience-picker__action {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+  font: 12px Arial, sans-serif;
+}
+
+.experience-picker__choice:hover .experience-picker__action,
+.experience-picker__choice:focus-visible .experience-picker__action {
+  border-color: #000;
+}
+
+.experience-picker__choice:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 4px;
+}
+
+.experience-picker .unlocked-return {
+  display: inline-block;
+  margin-top: 26px;
+}
+
 .unlocked-return {
   padding: 11px 16px;
   border: 1px solid #000;
@@ -177,4 +249,15 @@ body.unlocked {
 .unlocked-return:focus-visible {
   outline: 2px solid #000;
   outline-offset: 4px;
+}
+
+@media (max-width: 520px) {
+  .experience-picker__choice {
+    min-height: 160px;
+    padding-right: 14px;
+  }
+
+  .experience-picker__choice + .experience-picker__choice {
+    padding-left: 14px;
+  }
 }

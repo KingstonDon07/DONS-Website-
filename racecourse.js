@@ -14,10 +14,11 @@ const dialoguePanel = document.querySelector(".racecourse__dialogue");
 const dialogueText = document.querySelector(".racecourse__dialogue-text");
 const dialogueChoices = document.querySelector(".racecourse__choices");
 const dialogueDone = document.querySelector(".racecourse__dialogue-done");
-const assetPath = new URL("./assets/", import.meta.url).href;
+const assetPath = new URL("./assets/Git-transfer-assets/", import.meta.url).href;
+const modelAssetPath = new URL("./assets/", import.meta.url).href;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
-scene.fog = new THREE.Fog(0x000000, 45, 165);
+scene.fog = new THREE.Fog(0x000000, 27, 105);
 
 const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 700);
 camera.up.set(0, 1, 0);
@@ -97,19 +98,27 @@ function makeTexture(colors, seed, repeat) {
   return texture;
 }
 
-async function loadModel(modelName, materialName, prepareMaterials) {
-  const materialResponse = await fetch(new URL(materialName, assetPath));
+async function loadModel(
+  modelName,
+  materialName,
+  basePath = assetPath,
+  prepareMaterials = () => {},
+  stripTextureMaps = false
+) {
+  const materialResponse = await fetch(new URL(materialName, basePath));
   if (!materialResponse.ok) {
     throw new Error(`Could not load ${materialName} (${materialResponse.status}).`);
   }
 
   const materialSource = await materialResponse.text();
-  const materialText = materialSource.replace(/^map_Kd\s+.+$/gm, "");
-  const materials = new MTLLoader().parse(materialText, assetPath);
+  const materialText = stripTextureMaps
+    ? materialSource.replace(/^map_Kd\s+.+$/gm, "")
+    : materialSource;
+  const materials = new MTLLoader().parse(materialText, basePath);
   materials.preload();
   prepareMaterials(materials.materials);
 
-  const modelResponse = await fetch(new URL(modelName, assetPath));
+  const modelResponse = await fetch(new URL(modelName, basePath));
   if (!modelResponse.ok) {
     throw new Error(`Could not load ${modelName} (${modelResponse.status}).`);
   }
@@ -126,6 +135,14 @@ async function loadStandaloneObj(modelName) {
   return new OBJLoader().parse(await response.text());
 }
 
+async function loadCameraMarker() {
+  const response = await fetch(new URL("Stand-pov.obj", assetPath));
+  if (!response.ok) {
+    throw new Error(`Could not load Stand-pov.obj (${response.status}).`);
+  }
+  return new OBJLoader().parse(await response.text()).getObjectByName("Cone");
+}
+
 function prepareFieldMaterials(materials) {
   materials["Material.001"].map = makeTexture([110, 75, 47], 913, 60);
   materials["Material.001"].needsUpdate = true;
@@ -134,11 +151,15 @@ function prepareFieldMaterials(materials) {
   materials["Material.002"].needsUpdate = true;
 }
 
-function prepareStandMaterials(materials) {
-  const concreteTexture = makeTexture([205, 201, 188], 4021, 10);
-  ["Material.004", "Material.005", "Material.006"].forEach((name) => {
-    materials[name].map = concreteTexture;
-    materials[name].needsUpdate = true;
+function prepareStandMaterials(stand) {
+  stand.traverse((child) => {
+    if (!child.isMesh) return;
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    materials.forEach((material) => {
+      material.side = THREE.DoubleSide;
+      material.wireframe = false;
+      material.needsUpdate = true;
+    });
   });
 }
 
@@ -163,20 +184,22 @@ function getConeDirection(cone) {
 
 async function loadRacecourse() {
   // The split exports retain the horse-course reference coordinates; the combined OBJ is not rendered.
-  const [field, stand, sue] = await Promise.all([
-    loadModel("Grass-field.obj", "Grass-field.mtl", prepareFieldMaterials),
-    loadModel("Stand-pov.obj", "Stand-pov.mtl", prepareStandMaterials),
-    loadStandaloneObj("Sue.obj")
+  const [field, stand, sue, cone] = await Promise.all([
+    loadModel("Grass-field.obj", "Grass-field.mtl", assetPath, prepareFieldMaterials, true),
+    loadModel("Horse-stand-new.obj", "Horse-stand-new.mtl", modelAssetPath),
+    loadStandaloneObj("Sue.obj"),
+    loadCameraMarker()
   ]);
 
-  const cone = stand.getObjectByName("Cone");
   if (!cone?.isMesh) {
     throw new Error('Stand-pov.obj is missing its "Cone" camera-direction marker.');
   }
 
+  cone.visible = false;
+  stand.add(cone);
+  prepareStandMaterials(stand);
   stand.updateMatrixWorld(true);
   const { center: coneCenter, direction } = getConeDirection(cone);
-  cone.visible = false;
   standBounds.setFromObject(stand);
   scene.add(stand);
 

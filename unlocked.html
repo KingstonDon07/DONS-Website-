@@ -4,12 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
-  <title>Unlocked</title>
+  <title>Choose your destination | Red House</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="unlocked">
   <main class="unlocked-page">
-    <a class="unlocked-return" href="./index.html">Return to animation</a>
+    <section class="experience-picker" aria-labelledby="experience-title">
+      <p class="experience-picker__eyebrow">RED HOUSE · 1962</p>
+      <h1 id="experience-title">Where would you like to go?</h1>
+      <nav class="experience-picker__choices" aria-label="Choose a destination">
+        <a class="experience-picker__choice" href="./racecourse.html">
+          <span class="experience-picker__number">01</span>
+          <span class="experience-picker__name">Gate</span>
+          <span class="experience-picker__action">Enter the gate <span aria-hidden="true">↗</span></span>
+        </a>
+        <a class="experience-picker__choice" href="./track.html">
+          <span class="experience-picker__number">02</span>
+          <span class="experience-picker__name">Track</span>
+          <span class="experience-picker__action">Explore the track <span aria-hidden="true">↗</span></span>
+        </a>
+      </nav>
+      <a class="unlocked-return" href="./index.html">Return to animation</a>
+    </section>
   </main>
   <script type="module" src="unlocked.js"></script>
 </body>

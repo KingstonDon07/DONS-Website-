@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>On the track | Red House</title>
+  <link rel="stylesheet" href="track.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="track.js"></script>
+</head>
+<body class="track">
+  <main class="track__scene" aria-label="First-person view of the race track">
+    <div class="track__canvas"></div>
+    <span class="track__reticle" aria-hidden="true"></span>
+    <header class="track__header">
+      <a class="track__back" href="./unlocked.html">← Choose destination</a>
+      <p class="track__eyebrow">RED HOUSE · 1962</p>
+      <h1>On the track</h1>
+      <p class="track__status" role="status">Loading the track…</p>
+    </header>
+    <p class="track__controls">Hover the white dot over a lady character for 3 seconds to zoom <span>·</span> Press Q to return <span>·</span> Press B to lock/free the mouse <span>·</span> 125° horizontal and vertical range</p>
+  </main>
+</body>
+</html>

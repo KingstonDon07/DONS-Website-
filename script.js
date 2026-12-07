@@ -670,7 +670,7 @@ dateUnlockForm.addEventListener("submit", (event) => {
   }
 
   sessionStorage.setItem("red-house-unlocked", "true");
-  window.location.href = new URL("./racecourse.html", import.meta.url).href;
+  window.location.href = new URL("./unlocked.html", import.meta.url).href;
 });
 
 dateUnlockInput.addEventListener("input", () => {
